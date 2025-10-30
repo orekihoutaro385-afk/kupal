@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raining Colorful Gifts</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: linear-gradient(to bottom, #fff0f5, #fffbe6);
+      height: 100vh;
+      font-family: sans-serif;
+    }
+
+    .gift {
+      position: absolute;
+      font-size: 32px;
+      cursor: pointer;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg);
+      }
+      100% {
+        transform: translateY(110vh) rotate(360deg);
+      }
+    }
+
+    .message {
+      position: absolute;
+      font-size: 26px;
+      font-weight: bold;
+      color: #ff3399;
+      animation: pop 1.2s ease-out forwards;
+    }
+
+    @keyframes pop {
+      0% {
+        transform: scale(0);
+        opacity: 0;
+      }
+      50% {
+        transform: scale(1.4);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 0;
+      }
+    }
+
+    .confetti {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: confetti-fall 1.5s ease-out forwards;
+    }
+
+    @keyframes confetti-fall {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(50px) scale(0);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    function createGift() {
+      const gift = document.createElement("div");
+      gift.classList.add("gift");
+
+      // Randomly choose red, green, or yellow gift
+      const rand = Math.random();
+      let type;
+      if (rand < 0.33) type = "red";
+      else if (rand < 0.66) type = "green";
+      else type = "yellow";
+
+      gift.innerHTML = "🎁";
+      gift.style.left = Math.random() * 100 + "vw";
+      gift.style.animationDuration = Math.random() * 3 + 2 + "s";
+
+      // Set color glow based on type
+      if (type === "red") {
+        gift.style.filter = "drop-shadow(0 0 10px red)";
+      } else if (type === "green") {
+        gift.style.filter = "drop-shadow(0 0 10px limegreen)";
+      } else {
+        gift.style.filter = "drop-shadow(0 0 10px gold)";
+      }
+
+      gift.dataset.type = type;
+      document.body.appendChild(gift);
+      gift.addEventListener("click", () => popGift(gift));
+      setTimeout(() => gift.remove(), 5000);
+    }
+
+    function popGift(gift) {
+      const x = gift.offsetLeft;
+      const y = gift.offsetTop;
+      const type = gift.dataset.type;
+
+      // Message based on box color
+      let messageText;
+      if (type === "red") messageText = "WALANG BITAW! ❤️";
+      else if (type === "green") messageText = "PAKYOU KA SAKIN! 💚";
+      else messageText = "KUPAL KABA BOSS! 💛";
+
+      // Confetti burst
+      for (let i = 0; i < 25; i++) {
+        const confetti = document.createElement("div");
+        confetti.classList.add("confetti");
+        confetti.style.left = x + "px";
+        confetti.style.top = y + "px";
+        confetti.style.background = `hsl(${Math.random() * 360}, 80%, 60%)`;
+        document.body.appendChild(confetti);
+
+        const angle = Math.random() * 2 * Math.PI;
+        const distance = Math.random() * 80 + 30;
+        const endX = x + Math.cos(angle) * distance;
+        const endY = y + Math.sin(angle) * distance;
+
+        confetti.animate(
+          [
+            { transform: `translate(0,0)`, opacity: 1 },
+            { transform: `translate(${endX - x}px, ${endY - y}px)`, opacity: 0 },
+          ],
+          { duration: 1200, easing: "ease-out", fill: "forwards" }
+        );
+
+        setTimeout(() => confetti.remove(), 1500);
+      }
+
+      // Show message
+      const message = document.createElement("div");
+      message.classList.add("message");
+      message.innerText = messageText;
+      message.style.left = x + "px";
+      message.style.top = y + "px";
+      document.body.appendChild(message);
+
+      setTimeout(() => message.remove(), 1500);
+      gift.remove();
+    }
+
+    setInterval(createGift, 400);
+  </script>
+</body>
+</html>
